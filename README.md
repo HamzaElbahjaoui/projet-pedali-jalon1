@@ -1,30 +1,135 @@
-# Pedali : plateforme Big Data pour vélos et trottinettes en libre-service
+<p align="center">
+  <img src="docs/images/banniere.svg" alt="Pedali : vélos et trottinettes suivis en temps réel, réseau de stations analysé en graphe" width="100%">
+</p>
 
-Réalisé par : **Marouane KRIR** et **Hamza ELBAHJAOUI**  
-Encadré par : **Dr Oussama HAMAL**  
-5DDSI2 - EMSI RABAT
+<p align="center">
+  <img alt="Spark 3.5.3" src="https://img.shields.io/badge/Spark-3.5.3-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white">
+  <img alt="Kafka 3.8.1" src="https://img.shields.io/badge/Kafka-3.8.1-231F20?style=for-the-badge&logo=apachekafka&logoColor=white">
+  <img alt="Delta Lake 3.2.0" src="https://img.shields.io/badge/Delta%20Lake-3.2.0-00689D?style=for-the-badge">
+  <img alt="Scala 2.12" src="https://img.shields.io/badge/Scala-2.12-DC322F?style=for-the-badge&logo=scala&logoColor=white">
+  <img alt="Python 3.11" src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white">
+</p>
 
-Suivi des trajets en temps réel et analyse du réseau de stations avec Kafka, Spark, Delta Lake, GraphFrames et GraphX.
+<p align="center">
+  Réalisé par <b>Marouane KRIR</b> et <b>Hamza ELBAHJAOUI</b><br>
+  Encadré par <b>Dr Oussama HAMAL</b><br>
+  5DDSI2, EMSI Rabat, 2026-2027
+</p>
 
+<p align="center">
+  <a href="#le-projet">Le projet</a> |
+  <a href="#architecture">Architecture</a> |
+  <a href="#résultats">Résultats</a> |
+  <a href="#démarrage-rapide">Démarrage rapide</a> |
+  <a href="#organisation-du-dépôt">Organisation</a> |
+  <a href="#développeurs">Développeurs</a> |
+  <a href="docs/Rapport_Pedali.pdf"><b>Lire le rapport (PDF)</b></a>
+</p>
+
+---
+
+## Le projet
+
+Pedali loue des vélos et des trottinettes à Casablanca, Rabat, Marrakech et Tanger (entreprise fictive, données simulées). Chaque action d'un usager envoie un événement. La plateforme reçoit ces événements en direct, les nettoie, calcule les indicateurs de chaque ville, puis répond à une question concrète :
+
+> [!IMPORTANT]
+> **Quelles stations se vident, et d'où faut-il amener des vélos ?**
+
+<p align="center">
+  <img src="docs/images/tableau_de_bord_direct.png" alt="Tableau de bord en direct : chemin des données, carte des trajets et station qui se vide" width="90%"><br>
+  <sub>Le tableau de bord en direct : les données de Kafka jusqu'au graphe, les trajets sur la carte et l'alerte sur la station qui se vide.</sub>
+</p>
+
+## Architecture
+
+```mermaid
+flowchart LR
+    P["producer.py<br/>simule les usagers"] --> K["Kafka<br/>topic trips, 3 partitions"]
+    K --> B["Bronze<br/>copie brute, JSON"]
+    K --> S["Silver<br/>sans doublons, Parquet"]
+    K --> G["Gold<br/>indicateurs, Delta Lake"]
+    S --> R["Graphe<br/>GraphFrames et GraphX"]
+    G --> D["Tableau de bord"]
+    R --> D
+    K --> D
+    classDef source fill:#0f2a52,stroke:#0f2a52,color:#ffffff
+    classDef bronze fill:#a8622c,stroke:#a8622c,color:#ffffff
+    classDef silver fill:#6b7685,stroke:#6b7685,color:#ffffff
+    classDef gold fill:#946800,stroke:#946800,color:#ffffff
+    classDef graphe fill:#2470d6,stroke:#2470d6,color:#ffffff
+    class P,K source
+    class B bronze
+    class S silver
+    class G gold
+    class R,D graphe
 ```
-producer.py -> Kafka (topic trips, 3 partitions) -> Spark Structured Streaming
-   -> Bronze (JSON brut) -> Silver (Parquet nettoyé) -> Gold (Delta, KPI) -> Graphe -> Tableau de bord
-```
 
-## Lancer le projet (Windows, Docker Desktop démarré)
+Bronze, Silver et Gold lisent Kafka en parallèle, chacun avec son propre checkpoint : si Spark s'arrête, chaque couche reprend là où elle en était.
 
-| Fichier à double-cliquer | Effet |
+## Résultats
+
+| 0 doublon | 3 minutes d'arrêt | 258 transferts | 4 scénarios sur 4 |
+|:---:|:---:|:---:|:---:|
+| dans Silver, sur 166 731 messages lus | de Spark, puis reprise au lot suivant | de vélos proposés pour rééquilibrer le réseau | cachés dans les données et retrouvés |
+
+### Le réseau de stations
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/preuves/graphe_casablanca.png" alt="Graphe de Casablanca : un éventail de trajets part de S-CAS-010"></td>
+    <td width="50%"><img src="docs/preuves/graphe_marrakech.png" alt="Graphe de Marrakech : un triangle épais relie trois stations"></td>
+  </tr>
+  <tr>
+    <td><b>Casablanca : une station se vide.</b> S-CAS-010 compte 804 départs pour 70 arrivées.</td>
+    <td><b>Marrakech : une boucle touristique.</b> Trois stations reliées par au moins 552 trajets par côté.</td>
+  </tr>
+</table>
+
+Plus le point est gros, plus la station est centrale (PageRank). Plus le trait est épais, plus il y a de trajets. GraphFrames et GraphX donnent les mêmes degrés et le même PageRank.
+
+### Les indicateurs par ville
+
+<p align="center">
+  <img src="docs/images/tableau_de_bord_resultats.png" alt="Indicateurs de Casablanca : trajets, chiffre d'affaires, durée moyenne, taux de pannes, et tableau des quatre villes" width="90%">
+</p>
+
+<details>
+<summary><b>Voir le cluster Spark et le DAG d'un calcul</b></summary>
+<br>
+
+**Spark Master avec ses 2 Workers actifs**
+
+<img src="docs/preuves/spark_master.png" alt="Interface Spark Master : 2 Workers actifs, 4 cœurs" width="85%">
+
+**DAG du chiffre d'affaires par ville : 3 stages, 2 shuffles**
+
+<img src="docs/images/dag_reducebykey.png" alt="DAG Spark en trois stages" width="60%">
+
+</details>
+
+## Démarrage rapide
+
+Il faut Windows et Docker Desktop démarré. Double-cliquer sur les fichiers dans cet ordre :
+
+| Étape | Fichier | Effet |
+|:---:|---|---|
+| 1 | `tout_reinitialiser.bat` | **Une seule fois, sur un nouveau PC** : crée le topic, génère une journée de données, lance l'analyse du graphe |
+| 2 | `demarrer_demo.bat` | Démarre le flux (20 événements/s) et ouvre le tableau de bord |
+| 3 | `arreter_demo.bat` | Arrête tout proprement, sans perte de données |
+| | `lancer_graphe.bat` | Au besoin : relance GraphFrames, puis GraphX sur le cluster, et copie le lac dans le bucket `lake` |
+
+| Interface | Adresse |
 |---|---|
-| `tout_reinitialiser.bat` | **À faire une fois** sur un nouveau PC : crée le topic, génère une journée de données, lance l'analyse du graphe |
-| `demarrer_demo.bat` | Démarre Kafka, Jupyter, le pipeline Spark, le producteur (20 événements/s) et ouvre le tableau de bord |
-| `lancer_graphe.bat` | Arrête le flux, lance GraphFrames puis GraphX sur le cluster, copie le lac dans le bucket `lake` |
-| `arreter_demo.bat` | Arrête tout proprement, sans perte de données |
+| Tableau de bord | <http://localhost:8501> |
+| Spark UI du pipeline | <http://localhost:4040> |
+| Spark Master (pendant `lancer_graphe.bat`) | <http://localhost:8080> |
+| Jupyter | <http://localhost:8888> |
 
-Adresses : tableau de bord <http://localhost:8501>, Spark Master <http://localhost:8080> (démarré par `lancer_graphe.bat`), Spark UI du pipeline <http://localhost:4040>, Jupyter <http://localhost:8888>.
+> [!WARNING]
+> Ne pas utiliser `docker compose down` entre deux démos : le contenu de Kafka serait perdu et il faudrait relancer `tout_reinitialiser.bat`.
 
-Ne pas utiliser `docker compose down` entre deux démos : le contenu de Kafka serait perdu et il faudrait relancer `tout_reinitialiser.bat`.
-
-## Organisation
+## Organisation du dépôt
 
 | Partie | Fichiers |
 |---|---|
@@ -90,3 +195,22 @@ La seconde commande se lance flux arrêté. Elle compare les offsets du checkpoi
 - **Temps simulé** : chaque événement avance l'horloge de 2 s. À 20 événements/s, une heure simulée dure 90 s.
 - **PageRank non pondéré** : il compte les liaisons entre stations, pas le nombre de trajets.
 - **Rééquilibrage** : la distance est à vol d'oiseau. Une station est retenue si son solde dépasse 50 % de sa capacité et 8 vélos sur la période.
+
+## Développeurs
+
+<table align="center">
+  <tr>
+    <td align="center" width="280">
+      <a href="https://github.com/Marouane-K"><img src="https://github.com/Marouane-K.png?size=160" width="90" alt="Profil GitHub de Marouane KRIR"></a><br>
+      <b>Marouane KRIR</b><br>
+      <a href="https://github.com/Marouane-K">@Marouane-K</a>
+    </td>
+    <td align="center" width="280">
+      <a href="https://github.com/HamzaElbahjaoui"><img src="https://github.com/HamzaElbahjaoui.png?size=160" width="90" alt="Profil GitHub de Hamza ELBAHJAOUI"></a><br>
+      <b>Hamza ELBAHJAOUI</b><br>
+      <a href="https://github.com/HamzaElbahjaoui">@HamzaElbahjaoui</a>
+    </td>
+  </tr>
+</table>
+
+<p align="center">Projet encadré par <b>Dr Oussama HAMAL</b>, module Écosystème Big Data 2, 5DDSI2, EMSI Rabat.</p>
