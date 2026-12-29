@@ -1,0 +1,7 @@
+
+Consumer group 'pedali-dashboard' has no active members.
+
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pedali-dashboard trips           2          15724           15724           0               -               -               -
+pedali-dashboard trips           1          15542           15542           0               -               -               -
+pedali-dashboard trips           0          15615           15615           0               -               -               -

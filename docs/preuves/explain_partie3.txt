@@ -1,0 +1,37 @@
+== Parsed Logical Plan ==
+Join LeftOuter, (start_station#4 = station_id#22)
+:- SubqueryAlias t
+:  +- Filter (status#6 = ENDED)
+:     +- Relation [trip_id#0,vehicle_id#1,vehicle_type#2,city#3,start_station#4,end_station#5,status#6,duration_s#7,distance_km#8,price_mad#9,event_ts#10] json
++- SubqueryAlias s
+   +- Relation [station_id#22,name#23,station_name#24,city#25,district#26,zone_type#27,capacity#28] json
+
+== Analyzed Logical Plan ==
+trip_id: string, vehicle_id: string, vehicle_type: string, city: string, start_station: string, end_station: string, status: string, duration_s: double, distance_km: double, price_mad: double, event_ts: string, station_id: string, name: string, station_name: string, city: string, district: string, zone_type: string, capacity: int
+Join LeftOuter, (start_station#4 = station_id#22)
+:- SubqueryAlias t
+:  +- Filter (status#6 = ENDED)
+:     +- Relation [trip_id#0,vehicle_id#1,vehicle_type#2,city#3,start_station#4,end_station#5,status#6,duration_s#7,distance_km#8,price_mad#9,event_ts#10] json
++- SubqueryAlias s
+   +- Relation [station_id#22,name#23,station_name#24,city#25,district#26,zone_type#27,capacity#28] json
+
+== Optimized Logical Plan ==
+Join LeftOuter, (start_station#4 = station_id#22)
+:- InMemoryRelation [trip_id#0, vehicle_id#1, vehicle_type#2, city#3, start_station#4, end_station#5, status#6, duration_s#7, distance_km#8, price_mad#9, event_ts#10], StorageLevel(disk, memory, deserialized, 1 replicas)
+:     +- *(1) Filter (isnotnull(status#6) AND (status#6 = ENDED))
+:        +- FileScan json [trip_id#0,vehicle_id#1,vehicle_type#2,city#3,start_station#4,end_station#5,status#6,duration_s#7,distance_km#8,price_mad#9,event_ts#10] Batched: false, DataFilters: [isnotnull(status#6), (status#6 = ENDED)], Format: JSON, Location: InMemoryFileIndex(1 paths)[file:/home/jovyan/data/trips_history.jsonl], PartitionFilters: [], PushedFilters: [IsNotNull(status), EqualTo(status,ENDED)], ReadSchema: struct<trip_id:string,vehicle_id:string,vehicle_type:string,city:string,start_station:string,end_...
++- Filter isnotnull(station_id#22)
+   +- Relation [station_id#22,name#23,station_name#24,city#25,district#26,zone_type#27,capacity#28] json
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- BroadcastHashJoin [start_station#4], [station_id#22], LeftOuter, BuildRight, false
+   :- InMemoryTableScan [trip_id#0, vehicle_id#1, vehicle_type#2, city#3, start_station#4, end_station#5, status#6, duration_s#7, distance_km#8, price_mad#9, event_ts#10]
+   :     +- InMemoryRelation [trip_id#0, vehicle_id#1, vehicle_type#2, city#3, start_station#4, end_station#5, status#6, duration_s#7, distance_km#8, price_mad#9, event_ts#10], StorageLevel(disk, memory, deserialized, 1 replicas)
+   :           +- *(1) Filter (isnotnull(status#6) AND (status#6 = ENDED))
+   :              +- FileScan json [trip_id#0,vehicle_id#1,vehicle_type#2,city#3,start_station#4,end_station#5,status#6,duration_s#7,distance_km#8,price_mad#9,event_ts#10] Batched: false, DataFilters: [isnotnull(status#6), (status#6 = ENDED)], Format: JSON, Location: InMemoryFileIndex(1 paths)[file:/home/jovyan/data/trips_history.jsonl], PartitionFilters: [], PushedFilters: [IsNotNull(status), EqualTo(status,ENDED)], ReadSchema: struct<trip_id:string,vehicle_id:string,vehicle_type:string,city:string,start_station:string,end_...
+   +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=614]
+      +- Filter isnotnull(station_id#22)
+         +- FileScan json [station_id#22,name#23,station_name#24,city#25,district#26,zone_type#27,capacity#28] Batched: false, DataFilters: [isnotnull(station_id#22)], Format: JSON, Location: InMemoryFileIndex(1 paths)[file:/home/jovyan/data/stations.json], PartitionFilters: [], PushedFilters: [IsNotNull(station_id)], ReadSchema: struct<station_id:string,name:string,station_name:string,city:string,district:string,zone_type:st...
+
+

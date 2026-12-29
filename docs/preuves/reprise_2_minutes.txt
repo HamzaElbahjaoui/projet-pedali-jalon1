@@ -1,0 +1,25 @@
+PARTIE 5 : arrêt de Spark pendant 2 minutes, le producteur continue
+Spark arrêté à 01:29:33
+AVANT redémarrage : lignes dans Silver 158088 | dernier lot validé 417 | offsets {"trips":{"2":53696,"1":53882,"0":53715}}
+Offsets de fin dans Kafka :
+trips:0:54180
+trips:1:54311
+trips:2:54132
+
+Après 2 minutes sans Spark (01:32:07), offsets de fin dans Kafka :
+trips:0:55025
+trips:1:55237
+trips:2:54975
+
+kafka-consumer-groups.sh --describe --all-groups
+
+Consumer group 'pedali-dashboard' has no active members.
+
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pedali-dashboard trips           2          54980           54992           12              -               -               -
+pedali-dashboard trips           1          55241           55247           6               -               -               -
+pedali-dashboard trips           0          55030           55044           14              -               -               -
+Spark relancé à 01:32:37
+
+APRÈS redémarrage : lignes dans Silver 163425 | dernier lot validé 423 | offsets {"trips":{"2":55477,"1":55709,"0":55545}}
+Premier lot après le redémarrage : 418 {"trips":{"2":53894,"1":54086,"0":53926}}

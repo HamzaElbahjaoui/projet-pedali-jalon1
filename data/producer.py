@@ -2,6 +2,7 @@ import argparse
 import json
 import math
 import random
+import signal
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -40,7 +41,20 @@ def haversine_km(s1, s2):
     return round(max(0.4, 2 * r * math.asin(math.sqrt(a)) * random.uniform(1.05, 1.35)), 2)
 
 
-def build_event(idx: int, all_stations, by_city, base_time: datetime):
+def trajet_pendulaire(city_stations, heure: int):
+    """Flux pendulaires : résidentiel -> centre d'affaires le matin, sens inverse le soir."""
+    if 6 <= heure < 11:
+        zone_dep, zone_arr = "residentiel", "centre_affaires"
+    elif 17 <= heure < 23:
+        zone_dep, zone_arr = "centre_affaires", "residentiel"
+    else:
+        return None
+    deps = [s for s in city_stations if s["zone_type"] == zone_dep]
+    arrs = [s for s in city_stations if s["zone_type"] == zone_arr]
+    return (random.choice(deps), random.choice(arrs)) if deps and arrs else None
+
+
+def build_event(idx: int, all_stations, by_city, base_time: datetime, pendulaire: bool = False):
     # Injection du scénario véhicule à pannes répétées (~4% des événements)
     if random.random() < 0.04:
         vehicle_id = FAULTY_VEHICLE
@@ -82,6 +96,13 @@ def build_event(idx: int, all_stations, by_city, base_time: datetime):
             weights=[0.10, 0.10, 0.65, 0.08, 0.07]
         )[0]
         end_st = random.choice(city_stations) if status == "ENDED" else None
+
+        # Flux pendulaires (mode kafka uniquement, pour garder trips_history.jsonl reproductible)
+        if pendulaire and start_st["station_id"] != DRAIN_STATION and random.random() < 0.40:
+            couple = trajet_pendulaire(city_stations, (base_time + timedelta(seconds=idx * 2)).hour)
+            if couple:
+                start_st = couple[0]
+                end_st = couple[1] if status == "ENDED" else None
 
     event_dt = base_time + timedelta(seconds=idx * 2)
     # ~5% d'événements en retard jusqu'à 15 minutes
@@ -135,7 +156,8 @@ def run_file_mode(n: int, stations_file: Path, out_file: Path):
     print(f"Écrit {written} événements dans {out_file}")
 
 
-def run_kafka_mode(rate: float, topic: str, bootstrap: str, stations_file: Path):
+def run_kafka_mode(rate: float, topic: str, bootstrap: str, stations_file: Path,
+                   state_file: Path, max_events: int = 0, start_hour: int = 6):
     if KafkaProducer is None:
         raise RuntimeError("Installe kafka-python : pip install kafka-python")
     all_stations, by_city = load_stations(stations_file)
@@ -143,22 +165,43 @@ def run_kafka_mode(rate: float, topic: str, bootstrap: str, stations_file: Path)
         bootstrap_servers=bootstrap,
         value_serializer=lambda v: json.dumps(v).encode("utf-8"),
     )
-    interval = 1.0 / max(rate, 0.1)
-    idx = 500000
-    print(f"Publication vers Kafka [{bootstrap}] topic='{topic}' à ~{rate} msg/s (Ctrl+C pour arrêter)...")
+
+    # L'horloge simulée (2 s par événement) et les trip_id reprennent là où ils s'étaient arrêtés.
+    # Sans cela, un producteur relancé enverrait des dates dans le passé : le watermark de Spark
+    # jetterait tous ses événements.
+    if state_file.exists():
+        state = json.loads(state_file.read_text(encoding="utf-8"))
+        idx, base_time = state["idx"], datetime.fromisoformat(state["base_time"])
+        random.seed()
+    else:
+        idx = 0
+        base_time = datetime.now(timezone.utc).replace(hour=start_hour, minute=0, second=0, microsecond=0)
+
+    def save_state():
+        state_file.write_text(json.dumps({"idx": idx, "base_time": base_time.isoformat()}), encoding="utf-8")
+
+    print(f"Publication vers Kafka [{bootstrap}] topic='{topic}' à ~{rate} msg/s (Ctrl+C pour arrêter)...", flush=True)
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    first, t0 = idx, time.monotonic()
     try:
-        while True:
-            ev = build_event(idx, all_stations, by_city, datetime.now(timezone.utc))
+        while not max_events or idx - first < max_events:
+            ev = build_event(idx, all_stations, by_city, base_time, pendulaire=True)
             producer.send(topic, ev)
             if random.random() < 0.02:
                 producer.send(topic, ev)
             idx += 1
-            time.sleep(interval)
+            if idx % 20 == 0:
+                save_state()
+            wait = t0 + (idx - first) / max(rate, 0.1) - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
     except KeyboardInterrupt:
         print("\nArrêt du producteur.")
     finally:
+        save_state()
         producer.flush()
         producer.close()
+    print(f"{idx - first} événements envoyés.")
 
 
 def main():
@@ -170,13 +213,17 @@ def main():
     parser.add_argument("--bootstrap", default="localhost:9092")
     parser.add_argument("--stations", default=str(Path(__file__).parent / "stations.json"))
     parser.add_argument("--out", default=str(Path(__file__).parent / "trips_history.jsonl"))
+    parser.add_argument("--max", type=int, default=0, help="Mode kafka : s'arrêter après N événements (0 = infini)")
+    parser.add_argument("--start-hour", type=int, default=6, help="Heure simulée du tout premier événement")
+    parser.add_argument("--state", default=str(Path(__file__).parent / "producer_state.json"))
     args = parser.parse_args()
 
     stations_path = Path(args.stations)
     if args.mode == "file":
         run_file_mode(args.n, stations_path, Path(args.out))
     else:
-        run_kafka_mode(args.rate, args.topic, args.bootstrap, stations_path)
+        run_kafka_mode(args.rate, args.topic, args.bootstrap, stations_path,
+                       Path(args.state), args.max, args.start_hour)
 
 
 if __name__ == "__main__":
