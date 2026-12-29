@@ -1,0 +1,9 @@
+Messages lus par Spark        : 166731
+Doublons (trip_id, status)    : 3304
+Événements distincts attendus : 163427
+Lignes dans Silver            : 163425 dont 0 doublons
+Écartés par le watermark      : 2
+
+Exemples d'événements écartés (retard supérieur au watermark de 10 minutes) :
+  ('T-00143287', 'ENDED') | event_time 2026-12-29T05:49:54Z | partition 0 offset 14714 | horloge du flux à son arrivée 2026-12-29T06:02:52Z
+  ('T-00147585', 'UNLOCKED') | event_time 2026-12-29T08:14:10Z | partition 2 offset 16288 | horloge du flux à son arrivée 2026-12-29T08:26:08Z

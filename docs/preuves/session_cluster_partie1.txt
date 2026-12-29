@@ -1,0 +1,6 @@
+Version de Spark        : 3.5.3
+Master                  : spark://spark-master:7077
+appName                 : Pedali-Partie1
+sc.defaultParallelism   : 4
+Executors               : 2
+Somme de 0 à 9 999 999 sur le cluster : 49999995000000

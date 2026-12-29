@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedali : tableau de bord</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="large">
+    <div><h1>Pedali</h1><p>Suivi des trajets en temps réel</p></div>
+    <div class="villes" id="villes" role="group" aria-label="Ville"></div>
+    <div class="etat" id="etat">Connexion…</div>
+  </div>
+</header>
+<div class="credits"><div class="large">
+  <span>Réalisé par : <b>Marouane KRIR</b> et <b>Hamza ELBAHJAOUI</b></span>
+  <span>Encadré par : <b>Dr Oussama HAMAL</b></span>
+  <span><b>5DDSI2 - EMSI RABAT</b></span>
+</div></div>
+<main class="large">
+
+<section>
+<div class="titre"><h2>Le chemin des données</h2><p>De l'action d'un usager jusqu'au résultat.</p></div>
+<div class="flux fige" id="flux">
+<div class="carte etape"><h3><i class="jeton kafka">1</i>Kafka</h3><div class="n" id="nk">–</div><div class="q" id="qk">événements reçus</div><p>La file d'attente : elle reçoit chaque action des usagers.</p></div>
+<div class="carte etape"><h3><i class="jeton bronze">2</i>Bronze</h3><div class="n" id="nb">–</div><div class="q" id="qb">événements copiés</div><p>Copie brute de Kafka, sans aucune modification.</p></div>
+<div class="carte etape"><h3><i class="jeton silver">3</i>Silver</h3><div class="n" id="ns">–</div><div class="q" id="qs">événements propres</div><p id="ds">Sans doublons, avec le quartier et le type de zone.</p></div>
+<div class="carte etape"><h3><i class="jeton gold">4</i>Gold</h3><div class="n" id="ng">–</div><div class="q" id="qg">MAD de chiffre d'affaires</div><p>Les résultats par ville, calculés toutes les 10 minutes simulées.</p></div>
+<div class="carte etape"><h3><i class="jeton graphe">5</i>Graphe</h3><div class="n" id="nr">–</div><div class="q" id="qr">liaisons entre stations</div><p>Quelles stations comptent le plus, et où déplacer des vélos.</p></div>
+</div>
+</section>
+
+<section>
+<div class="titre"><h2>En direct : <span class="v"></span></h2><p>Ce qui arrive dans Kafka en ce moment.</p></div>
+<div class="g2">
+<div class="carte"><h3>Carte des trajets</h3>
+<p class="sub">Chaque point qui se déplace est un trajet terminé, reçu à l'instant.</p>
+<canvas id="map" height="560"></canvas>
+<div class="leg"><span><i class="s1"></i>Vélo</span><span><i class="s2"></i>Vélo électrique</span><span><i class="s3"></i>Trottinette</span><span><i class="st"></i>Station</span><span><i class="pa"></i>Panne signalée</span></div></div>
+<div class="pile">
+<div class="carte alerte"><h3>⚠ Station qui se vide le plus</h3><div id="vide">–</div></div>
+<div class="carte"><h3>Véhicules les plus en panne</h3><div id="pannes" class="barres"></div></div>
+<div class="carte"><h3>Derniers événements</h3><table><thead><tr><th>Heure</th><th>Ville</th><th>Action</th><th>Départ</th></tr></thead><tbody id="feed"></tbody></table></div>
+</div></div>
+</section>
+
+<section>
+<div class="titre"><h2>Les résultats : <span class="v"></span></h2><p>Calculés par Spark dans la couche Gold.</p></div>
+<div class="tuiles" id="tuiles"></div>
+<div class="g2">
+<div class="carte"><h3>Trajets terminés, par tranche de 10 minutes</h3>
+<p class="sub">Une barre haute veut dire beaucoup de trajets. <span id="calcul"></span></p>
+<canvas id="bars" height="240"></canvas></div>
+<div class="carte"><h3>Toutes les villes</h3><p class="sub">Pannes et annulations : 10 dernières minutes calculées.</p>
+<table><thead><tr><th>Ville</th><th class="num">Trajets</th><th class="num">CA (MAD)</th><th class="num">Pannes</th><th class="num">Annul.</th></tr></thead><tbody id="tv"></tbody></table>
+<p class="sub bas" id="sess"></p></div></div>
+</section>
+
+<section>
+<div class="titre"><h2>Le réseau de stations : <span class="v"></span></h2><p>Calculé à la demande, à partir de tous les trajets.</p></div>
+<div class="g2">
+<div class="carte"><h3>Les liaisons les plus fréquentées</h3>
+<p class="sub">Gros point : station importante (PageRank). Trait épais : beaucoup de trajets.</p>
+<div class="lecture" id="lecture"></div>
+<canvas id="graph" height="450"></canvas></div>
+<div class="pile">
+<div class="carte"><h3>Vélos à déplacer en camion</h3><p class="sub" id="seuil"></p><table><thead><tr><th>Période</th><th>Prendre à</th><th>Amener à</th><th class="num">Vélos</th></tr></thead><tbody id="recos"></tbody></table></div>
+</div></div>
+<div class="g2 egal">
+<div class="carte"><h3>Situations cachées retrouvées</h3><p class="sub">Le générateur cache 4 situations dans les données. L'analyse doit les retrouver.</p><table><tbody id="scen"></tbody></table></div>
+<div class="carte"><h3>GraphX sur le cluster</h3><p class="sub">Un second outil refait le calcul, pour vérifier.</p><div id="gx">Pas encore lancé.</div></div>
+</div>
+</section>
+</main>
+<div id="tip"></div>
+<script src="/app.js"></script>
+</body>
+</html>

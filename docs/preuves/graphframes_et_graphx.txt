@@ -1,0 +1,137 @@
+﻿Ce fichier efface data\lake et le topic Kafka, puis regenere une journee de donnees (environ 7 minutes).
+Continuer (O = oui, N = non) [O,N]?O
+Flux arrêtés.
+Données générées supprimées.
+Created topic trips.
+Topic: trips	TopicId: wK2h0EZbSTePftBnXGSDgg	PartitionCount: 3	ReplicationFactor: 1	Configs: 
+Démarrage de Spark...
+Pipeline Spark prêt.
+Envoi d'une journée simulée (environ 2 minutes)...
+Journée envoyée.
+Arret du flux pour liberer la memoire...
+Flux arrêtés.
+
+===== GraphFrames (PySpark) =====
+:: loading settings :: url = jar:file:/usr/local/spark-3.5.3-bin-hadoop3/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Trajets ENDED 27451 | boucles (même station) 217 | arêtes orphelines exclues 0
++----------+-------+------+-------+
++----------+-------+------+-------+
+|Casablanca|    140|  4677|   6332|
+| Marrakech|     90|  4132|   8144|
++----------+-------+------+-------+
+
+Allers-retours 3975 | boucles de 3 stations 111058 | corridors >= 8 trajets : 86
++----------+---------+---------+---------+----------+
+|city      |a        |b        |c        |nb_trajets|
++----------+---------+---------+---------+----------+
+|Marrakech |S-MAR-005|S-MAR-012|S-MAR-021|552       |
+|Casablanca|S-CAS-010|S-CAS-095|S-CAS-065|5         |
+|Tanger    |S-TNG-018|S-TNG-022|S-TNG-057|5         |
+|Tanger    |S-TNG-022|S-TNG-057|S-TNG-044|5         |
+|Tanger    |S-TNG-022|S-TNG-057|S-TNG-061|5         |
++----------+---------+---------+---------+----------+
+only showing top 5 rows
+
+PageRank GraphFrames : 4.1 s
++---------+----------+---------------+--------+---------+------------------+
++---------+----------+---------------+--------+---------+------------------+
+|S-CAS-010|Casablanca|    residentiel|      53|      139|1.5114885766238249|
+|S-CAS-048|Casablanca|centre_affaires|      45|       44|1.3710682284614053|
+|S-CAS-095|Casablanca|    residentiel|      47|       36|1.3654862714511493|
+|S-CAS-071|Casablanca|centre_affaires|      47|       43|1.3645635274179575|
+|S-CAS-107|Casablanca|centre_affaires|      47|       40|1.3629320805450897|
++---------+----------+---------------+--------+---------+------------------+
+only showing top 5 rows
+
+Recommandations : 258
+   Casablanca journee S-CAS-082 -> S-CAS-010 11 vélos | S-CAS-010 : solde -192 (800 % de sa capacité), sur un corridor fréquenté
+   Casablanca journee S-CAS-095 -> S-CAS-010 9 vélos | S-CAS-010 : solde -192 (800 % de sa capacité), sur un corridor fréquenté
+   Casablanca journee S-CAS-092 -> S-CAS-010 4 vélos | S-CAS-010 : solde -192 (800 % de sa capacité), sur un corridor fréquenté
+   Casablanca journee S-CAS-092 -> S-CAS-113 7 vélos | S-CAS-113 : solde -14 (58 % de sa capacité)
+   Casablanca journee S-CAS-093 -> S-CAS-113 7 vélos | S-CAS-113 : solde -14 (58 % de sa capacité)
+   Casablanca matin S-CAS-105 -> S-CAS-010 24 vélos | S-CAS-010 : solde -169 (704 % de sa capacité), sur un corridor fréquenté
+   Casablanca matin S-CAS-133 -> S-CAS-025 14 vélos | S-CAS-025 : solde -18 (129 % de sa capacité)
+   Casablanca matin S-CAS-048 -> S-CAS-095 13 vélos | S-CAS-095 : solde -16 (123 % de sa capacité)
+   Casablanca matin S-CAS-131 -> S-CAS-042 15 vélos | S-CAS-042 : solde -18 (120 % de sa capacité)
+   Casablanca matin S-CAS-056 -> S-CAS-035 27 vélos | S-CAS-035 : solde -31 (115 % de sa capacité)
+   Casablanca matin S-CAS-052 -> S-CAS-103 18 vélos | S-CAS-103 : solde -20 (111 % de sa capacité)
+   Casablanca matin S-CAS-071 -> S-CAS-039 20 vélos | S-CAS-039 : solde -22 (110 % de sa capacité)
+  [OK] Station qui se vide - S-CAS-010 : 804 départs, 70 arrivées
+  [OK] Boucle touristique - S-MAR-005 → S-MAR-012 → S-MAR-021 : au moins 552 trajets sur chaque tronçon
+  [OK] Flux matin / soir - matin : 2266 aller contre 98 retour ; soir : 449 contre 2786
+  [OK] Véhicule défectueux - V-SC-0077 : 1748 pannes signalées
+Analyse terminée en 41 s
+
+===== GraphX (Scala) sur le cluster : regarde http://localhost:8080 =====
+Spark context Web UI available at http://d879848325f7:4040
+Spark context available as 'sc' (master = spark://spark-master:7077, app id = app-20261228193956-0000).
+Spark session available as 'spark'.
+Spark 3.5.3 | master spark://spark-master:7077 | coeurs 4
+Sommets 400 | Aretes 16538
+Temps d'execution :
+  degrees                1.10 s
+  pageRank (20 iter.)    15.31 s
+  connectedComponents    1.46 s
+  ShortestPaths          1.87 s
+
+Top 10 PageRank (GraphX) :
++---------+----------+---------------+------+------------------+
+|id       |city      |zone_type      |degree|pagerank          |
++---------+----------+---------------+------+------------------+
+|S-CAS-010|Casablanca|residentiel    |192   |1.5114885766238255|
+|S-CAS-048|Casablanca|centre_affaires|89    |1.3710682284614055|
+|S-CAS-095|Casablanca|residentiel    |83    |1.3654862714511489|
+|S-CAS-071|Casablanca|centre_affaires|90    |1.3645635274179573|
+|S-CAS-107|Casablanca|centre_affaires|87    |1.3629320805450902|
+|S-CAS-056|Casablanca|centre_affaires|86    |1.3512310699156922|
+|S-CAS-127|Casablanca|centre_affaires|84    |1.3298307346921563|
+|S-CAS-024|Casablanca|residentiel    |94    |1.2909483158458162|
+|S-CAS-119|Casablanca|residentiel    |83    |1.2870165059905803|
+|S-CAS-052|Casablanca|centre_affaires|86    |1.272623125717723 |
++---------+----------+---------------+------+------------------+
+only showing top 10 rows
+
+Composantes connexes :
++----------+--------+----------+
+|composante|stations|villes    |
++----------+--------+----------+
+|1         |140     |Casablanca|
+|231       |100     |Rabat     |
+|141       |90      |Marrakech |
+|331       |70      |Tanger    |
++----------+--------+----------+
+
+Plus courts chemins vers la gare principale (en nombre de trajets) :
++----------+---------------+------------+---------+
+|city      |gare_principale|sauts_moyens|sauts_max|
++----------+---------------+------------+---------+
+|Casablanca|S-CAS-029      |1.76        |2        |
+|Marrakech |S-MAR-039      |1.53        |2        |
+|Rabat     |S-RAB-004      |1.55        |2        |
+|Tanger    |S-TNG-017      |1.4         |2        |
++----------+---------------+------------+---------+
+
+Comparaison GraphX / GraphFrames :
++------------+-------------+----------------------+
+|ecart_max_in|ecart_max_out|ecart_max_pagerank    |
++------------+-------------+----------------------+
+|0           |0            |1.1102230246251565E-15|
++------------+-------------+----------------------+
+
+GraphX termine.
+
+===== Copie du lac vers le bucket S3 "lake" =====
+235 fichiers envoyés. Contenu du bucket lake :
+  lake/bronze/trips_raw/ : 22 fichiers
+  lake/checkpoints/bronze/ : 22 fichiers
+  lake/checkpoints/gold_session/ : 12 fichiers
+  lake/checkpoints/gold_sliding/ : 12 fichiers
+  lake/checkpoints/gold_tumbling/ : 14 fichiers
+  lake/checkpoints/silver/ : 22 fichiers
+  lake/gold/graph_analysis/ : 24 fichiers
+  lake/gold/graphx_metrics/ : 5 fichiers
+  lake/gold/kpi_city_10min/ : 19 fichiers
+  lake/gold/kpi_city_sliding/ : 16 fichiers
+  lake/gold/user_sessions/ : 16 fichiers
+  lake/silver/trips_clean/ : 51 fichiers
+Press any key to continue . . . 

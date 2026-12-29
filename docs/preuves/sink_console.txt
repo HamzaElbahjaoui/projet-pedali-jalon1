@@ -1,0 +1,202 @@
+:: loading settings :: url = jar:file:/usr/local/spark-3.5.3-bin-hadoop3/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+=== outputMode(append) : les nouveaux messages de chaque micro-batch
+-------------------------------------------
+Batch: 0
+-------------------------------------------
++----------+-----+------------+------+---------+-------------------+
+|trip_id   |city |vehicle_type|status|price_mad|event_time         |
++----------+-----+------------+------+---------+-------------------+
+|T-00263775|Rabat|SCOOTER     |ENDED |15.12    |2027-01-01 00:59:10|
++----------+-----+------------+------+---------+-------------------+
+
+-------------------------------------------
+Batch: 1
+-------------------------------------------
++----------+----------+------------+--------------+---------+-------------------+
+|trip_id   |city      |vehicle_type|status        |price_mad|event_time         |
++----------+----------+------------+--------------+---------+-------------------+
+|T-00263777|Casablanca|EBIKE       |ENDED         |21.34    |2027-01-01 00:59:14|
+|T-00263781|Marrakech |BIKE        |ENDED         |50.95    |2027-01-01 00:59:22|
+|T-00263788|Casablanca|EBIKE       |CANCELLED     |NULL     |2027-01-01 00:59:36|
+|T-00263795|Marrakech |BIKE        |CANCELLED     |NULL     |2027-01-01 00:59:50|
+|T-00263797|Rabat     |SCOOTER     |FAULT_REPORTED|NULL     |2027-01-01 00:59:54|
++----------+----------+------------+--------------+---------+-------------------+
+only showing top 5 rows
+
+-------------------------------------------
+Batch: 2
+-------------------------------------------
++----------+---------+------------+--------------+---------+-------------------+
+|trip_id   |city     |vehicle_type|status        |price_mad|event_time         |
++----------+---------+------------+--------------+---------+-------------------+
+|T-00263858|Tanger   |SCOOTER     |UNLOCKED      |NULL     |2027-01-01 01:01:56|
+|T-00263859|Marrakech|BIKE        |UNLOCKED      |NULL     |2027-01-01 01:01:58|
+|T-00263873|Marrakech|EBIKE       |FAULT_REPORTED|NULL     |2027-01-01 01:02:26|
+|T-00263874|Tanger   |SCOOTER     |RESERVED      |NULL     |2027-01-01 01:02:28|
+|T-00263877|Tanger   |BIKE        |ENDED         |17.91    |2027-01-01 01:02:34|
++----------+---------+------------+--------------+---------+-------------------+
+only showing top 5 rows
+
+-------------------------------------------
+Batch: 3
+-------------------------------------------
++----------+----------+------------+---------+---------+-------------------+
+|trip_id   |city      |vehicle_type|status   |price_mad|event_time         |
++----------+----------+------------+---------+---------+-------------------+
+|T-00263987|Tanger    |BIKE        |RESERVED |NULL     |2027-01-01 01:06:14|
+|T-00263989|Marrakech |SCOOTER     |ENDED    |26.77    |2027-01-01 01:06:18|
+|T-00263991|Tanger    |EBIKE       |CANCELLED|NULL     |2027-01-01 01:06:22|
+|T-00263992|Casablanca|SCOOTER     |ENDED    |30.42    |2027-01-01 01:06:24|
+|T-00263993|Tanger    |SCOOTER     |ENDED    |13.84    |2027-01-01 01:01:26|
++----------+----------+------------+---------+---------+-------------------+
+only showing top 5 rows
+
+-------------------------------------------
+Batch: 4
+-------------------------------------------
++----------+----------+------------+--------------+---------+-------------------+
+|trip_id   |city      |vehicle_type|status        |price_mad|event_time         |
++----------+----------+------------+--------------+---------+-------------------+
+|T-00264189|Marrakech |EBIKE       |ENDED         |13.76    |2027-01-01 01:12:58|
+|T-00264190|Casablanca|EBIKE       |ENDED         |34.5     |2027-01-01 01:13:00|
+|T-00264191|Casablanca|EBIKE       |ENDED         |56.98    |2027-01-01 01:13:02|
+|T-00264193|Marrakech |EBIKE       |UNLOCKED      |NULL     |2027-01-01 01:13:06|
+|T-00264194|Casablanca|SCOOTER     |FAULT_REPORTED|NULL     |2027-01-01 01:13:08|
++----------+----------+------------+--------------+---------+-------------------+
+only showing top 5 rows
+
+-------------------------------------------
+Batch: 5
+-------------------------------------------
++----------+----------+------------+--------------+---------+-------------------+
+|trip_id   |city      |vehicle_type|status        |price_mad|event_time         |
++----------+----------+------------+--------------+---------+-------------------+
+|T-00264393|Casablanca|EBIKE       |FAULT_REPORTED|NULL     |2027-01-01 01:19:46|
+|T-00264394|Marrakech |SCOOTER     |ENDED         |42.42    |2027-01-01 01:19:48|
+|T-00264396|Marrakech |BIKE        |ENDED         |31.53    |2027-01-01 01:09:52|
+|T-00264403|Casablanca|SCOOTER     |FAULT_REPORTED|NULL     |2027-01-01 01:20:06|
+|T-00264404|Marrakech |SCOOTER     |ENDED         |28.13    |2027-01-01 01:20:08|
++----------+----------+------------+--------------+---------+-------------------+
+only showing top 5 rows
+
+=== outputMode(complete) : trajets par ville et par statut, tableau entier à chaque micro-batch
+-------------------------------------------
+Batch: 0
+-------------------------------------------
++------+--------------+-----+
+|city  |status        |count|
++------+--------------+-----+
+|Tanger|FAULT_REPORTED|1    |
++------+--------------+-----+
+
+-------------------------------------------
+Batch: 1
+-------------------------------------------
++----------+--------------+-----+
+|city      |status        |count|
++----------+--------------+-----+
+|Casablanca|CANCELLED     |2    |
+|Casablanca|ENDED         |11   |
+|Casablanca|FAULT_REPORTED|2    |
+|Casablanca|UNLOCKED      |5    |
+|Marrakech |CANCELLED     |4    |
+|Marrakech |ENDED         |34   |
+|Marrakech |FAULT_REPORTED|5    |
+|Marrakech |RESERVED      |3    |
+|Marrakech |UNLOCKED      |3    |
+|Rabat     |CANCELLED     |1    |
+|Rabat     |ENDED         |15   |
+|Rabat     |FAULT_REPORTED|9    |
+|Rabat     |RESERVED      |5    |
+|Rabat     |UNLOCKED      |1    |
+|Tanger    |CANCELLED     |1    |
+|Tanger    |ENDED         |16   |
+|Tanger    |FAULT_REPORTED|3    |
+|Tanger    |RESERVED      |6    |
+|Tanger    |UNLOCKED      |4    |
++----------+--------------+-----+
+
+-------------------------------------------
+Batch: 2
+-------------------------------------------
++----------+--------------+-----+
+|city      |status        |count|
++----------+--------------+-----+
+|Casablanca|CANCELLED     |3    |
+|Casablanca|ENDED         |36   |
+|Casablanca|FAULT_REPORTED|10   |
+|Casablanca|RESERVED      |5    |
+|Casablanca|UNLOCKED      |11   |
+|Marrakech |CANCELLED     |11   |
+|Marrakech |ENDED         |77   |
+|Marrakech |FAULT_REPORTED|11   |
+|Marrakech |RESERVED      |4    |
+|Marrakech |UNLOCKED      |10   |
+|Rabat     |CANCELLED     |5    |
+|Rabat     |ENDED         |50   |
+|Rabat     |FAULT_REPORTED|18   |
+|Rabat     |RESERVED      |10   |
+|Rabat     |UNLOCKED      |3    |
+|Tanger    |CANCELLED     |3    |
+|Tanger    |ENDED         |43   |
+|Tanger    |FAULT_REPORTED|5    |
+|Tanger    |RESERVED      |8    |
+|Tanger    |UNLOCKED      |8    |
++----------+--------------+-----+
+
+-------------------------------------------
+Batch: 3
+-------------------------------------------
++----------+--------------+-----+
+|city      |status        |count|
++----------+--------------+-----+
+|Casablanca|CANCELLED     |3    |
+|Casablanca|ENDED         |71   |
+|Casablanca|FAULT_REPORTED|16   |
+|Casablanca|RESERVED      |12   |
+|Casablanca|UNLOCKED      |18   |
+|Marrakech |CANCELLED     |16   |
+|Marrakech |ENDED         |125  |
+|Marrakech |FAULT_REPORTED|19   |
+|Marrakech |RESERVED      |11   |
+|Marrakech |UNLOCKED      |17   |
+|Rabat     |CANCELLED     |9    |
+|Rabat     |ENDED         |73   |
+|Rabat     |FAULT_REPORTED|25   |
+|Rabat     |RESERVED      |14   |
+|Rabat     |UNLOCKED      |7    |
+|Tanger    |CANCELLED     |4    |
+|Tanger    |ENDED         |68   |
+|Tanger    |FAULT_REPORTED|10   |
+|Tanger    |RESERVED      |12   |
+|Tanger    |UNLOCKED      |9    |
++----------+--------------+-----+
+
+-------------------------------------------
+Batch: 4
+-------------------------------------------
++----------+--------------+-----+
+|city      |status        |count|
++----------+--------------+-----+
+|Casablanca|CANCELLED     |7    |
+|Casablanca|ENDED         |95   |
+|Casablanca|FAULT_REPORTED|21   |
+|Casablanca|RESERVED      |18   |
+|Casablanca|UNLOCKED      |22   |
+|Marrakech |CANCELLED     |20   |
+|Marrakech |ENDED         |161  |
+|Marrakech |FAULT_REPORTED|26   |
+|Marrakech |RESERVED      |19   |
+|Marrakech |UNLOCKED      |19   |
+|Rabat     |CANCELLED     |14   |
+|Rabat     |ENDED         |105  |
+|Rabat     |FAULT_REPORTED|33   |
+|Rabat     |RESERVED      |23   |
+|Rabat     |UNLOCKED      |11   |
+|Tanger    |CANCELLED     |8    |
+|Tanger    |ENDED         |98   |
+|Tanger    |FAULT_REPORTED|19   |
+|Tanger    |RESERVED      |15   |
+|Tanger    |UNLOCKED      |11   |
++----------+--------------+-----+
+

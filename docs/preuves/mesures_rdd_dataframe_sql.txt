@@ -1,0 +1,7 @@
+Fichiers relus à chaque fois (disque du conteneur), tours alternés, médiane de 7 mesures [min - max]
+CA par ville, RDD (JSON)            : 2157 ms [1138 - 2537]
+CA par ville, DataFrame (JSON)      : 1263 ms [435 - 1925]
+CA par ville, Spark SQL (JSON)      :  594 ms [348 - 1040]
+CA par ville, DataFrame (Parquet)   :  415 ms [283 - 1439]
+trip_band avec UDF Python           : 1379 ms [869 - 1985]
+trip_band avec when/otherwise       :  834 ms [313 - 1224]

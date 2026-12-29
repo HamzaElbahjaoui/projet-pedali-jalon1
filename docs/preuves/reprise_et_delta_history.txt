@@ -1,0 +1,22 @@
+DESCRIBE HISTORY gold/kpi_city_10min
++-------+-----------------------+----------------+-------------+
+|version|timestamp              |operation       |numOutputRows|
++-------+-----------------------+----------------+-------------+
+|13     |2026-12-28 19:45:22.408|STREAMING UPDATE|4            |
+|12     |2026-12-28 19:45:09.886|STREAMING UPDATE|8            |
+|11     |2026-12-28 19:44:44.811|STREAMING UPDATE|20           |
+|10     |2026-12-28 19:44:24.088|STREAMING UPDATE|0            |
+|9      |2026-12-28 19:43:23.493|STREAMING UPDATE|4            |
+|8      |2026-12-28 19:43:11.995|STREAMING UPDATE|4            |
+|7      |2026-12-28 19:42:57.487|STREAMING UPDATE|0            |
+|6      |2026-12-28 19:38:01.231|STREAMING UPDATE|100          |
+|5      |2026-12-28 19:37:48.324|STREAMING UPDATE|132          |
+|4      |2026-12-28 19:37:27.783|STREAMING UPDATE|84           |
++-------+-----------------------+----------------+-------------+
+Offsets de fin dans Kafka        : {'0': 15615, '1': 15542, '2': 15724}
+Offsets dans le checkpoint Spark : {'0': 15615, '1': 15542, '2': 15724} (lot 22)
+Messages lus par Spark           : 46881, dont 934 doublons
+Événements distincts attendus    : 45947
+Lignes dans Silver               : 45946, dont 0 doublons
+Écartés par le watermark         : 1
+Encore à lire au redémarrage     : 0 messages
